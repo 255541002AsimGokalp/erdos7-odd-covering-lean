@@ -69,7 +69,7 @@ Per-module times printed by `lake build` in that rebuild:
 | `Data78` | `T_köşe(n) ≥ n` for the 78 numbers (`l78_Tkose_ge`) | 19 s |
 | `Basic` | none (first module importing `Mathlib`) | 16 s |
 | `Shapes` | shape enumeration `gen_check` (2.9 s) and 1261 prime tuples `tuple_check` (3.3 s) | 10 s |
-| other 16 modules | no heavy computation | 2.6–6.5 s each |
+| other 16 modules | no heavy computation | 3.0–6.5 s each (root module `Erdos7`: 2.6 s) |
 
 ## File structure (`Erdos7/`)
 
@@ -79,7 +79,7 @@ Per-module times printed by `lake build` in that rebuild:
 | `Defs` | Shared definitions: `Mp`, `Kp`, `certT` (integer corner certificate), `Fs`, `Gx`, `Gn`, `xK`, `towerRest`, `oddPrime`, `canon`, `list78`, `Nj`, `Nabg`, `kappaEval`, `kappaN`, `NjFast`, `Fcorner`, `Tkose`, `gridRegion`. |
 | `Fiber` | Covering → `DivCover` of the lcm; single-prime fiber lemma (`mult ≥ p − 1` on `U`). |
 | `NjKernel` | Kernel-friendly direct sums `N2a`/`N3a` = `N_j`, `moment_bound` (`#{r ≥ t}·C(t,j) ≤ N_j`). |
-| `NabgKernel` | List form `NabgL` of the joint moment `N_{αβγ}` with bridge `NabgL_eq` (not used on the main path). |
+| `NabgKernel` | List form `NabgL` of the joint moment `N_{αβγ}` with bridge `NabgL_eq`, in namespace `Erdos7.NjKernel` (not used on the main path). |
 | `Corner` | Closed form of `F(s)` at the box corners (`Fcorner_closed`). |
 | `Algebra` | Algebra of `F(s)`, monotonicity of `G` (`Gx_mono`), tower bounds. |
 | `FL` | Kernel-friendly factorization lists `FL`: `certT_FL ↔ certT`, `Tkose_FL = Tkose`. |
@@ -92,8 +92,8 @@ Per-module times printed by `lake build` in that rebuild:
 | `Grid` | Grid lemma for two-prime fibers: `(p − R)(q − C) ≤ M`. |
 | `Joint` | Joint moment bound `#{G(r,c,m)} ≤ Σ κ N_{αβγ}`. |
 | `Canon` | Canonical shape reduction: `canon n ≤ n` and `G(n) ≤ G(canon n)`. |
-| `MomentPoly` | Polynomial moment bound `moment_bound_poly` (special case of `Joint`). |
-| `NjFastProof` | Correctness of the subset DP: `NjFast Q j = Nj Q j`. |
+| `MomentPoly` | Polynomial moment bound `moment_bound_poly` (special case of `Joint`; not used on the main path). |
+| `NjFastProof` | Correctness of the subset DP: `NjFast Q j = Nj Q j` (not used on the main path). |
 | `Pair9` | Two-prime (grid) certificates for the 9 numbers of `pair9` (`pair9_data`). |
 | `Shapes` | Finite check `canonical_shapes_check`: 778 canonical shapes, 26 with `G ≥ 1`, 1261 prime tuples. |
 | `Skeleton` | The lemma skeleton and final assembly: `certT_sound`, `single_cert_sound`, `pair_cert_sound`, `list78_no_cover`, `no_divCover_odd_lt`, `main_theorem`. |
@@ -106,8 +106,9 @@ Per-module times printed by `lake build` in that rebuild:
    - `certT Q` is the integer form of `G(Q) < 1`.
    - The proof uses the union bound and the corner maximum of `F`.
 3. Otherwise `Q ∈ list78`.
-   - The canonical-shape reduction leaves finitely many shapes (`canonical_shapes_check`).
-   - Those shapes give exactly the 78 numbers.
+   - The canonical-shape reduction leaves finitely many shapes; every such number lies in
+     `list78` (`canonical_shapes_check`).
+   - Conversely each of the 78 numbers fails `certT` (`list78_not_certT`).
 4. Each of the 78 numbers is excluded by a fiber certificate:
    - 69 by `single_cert_sound`: `|U| ≥ Q' − T_köşe(Q')` against the moment bound `N_j / C(p−1, j)`;
    - 9 by `pair_cert_sound`: grid lemma and joint moment polynomial.
