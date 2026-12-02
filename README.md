@@ -98,6 +98,8 @@ Per-module times printed by `lake build` in that rebuild:
 | `Shapes` | Finite check `canonical_shapes_check`: 778 canonical shapes, 26 with `G ≥ 1`, 1261 prime tuples. |
 | `Skeleton` | The lemma skeleton and final assembly: `certT_sound`, `single_cert_sound`, `pair_cert_sound`, `list78_no_cover`, `no_divCover_odd_lt`, `main_theorem`. |
 
+Outside the library: `bridge/Erdos7Bridge.lean`, the bridge to formal-conjectures (see below).
+
 ## Proof outline
 
 1. An odd covering `(S, a)` gives a covering `Q`-system on the divisors `> 1` of
@@ -132,11 +134,34 @@ Independent re-checks by a separate verifier are in `../experiments/critic/`, fo
 
 ## Bridge to formal-conjectures
 
-The file `../experiments/l5_fc_bridge.lean` connects this result to the formal-conjectures
-statement `Erdos7.erdos_7`.
-- It is compiled inside a formal-conjectures checkout, with this package's build directory
-  added to `LEAN_PATH`. Both projects pin the same Mathlib and dependency revisions.
+The file `bridge/Erdos7Bridge.lean` connects this result to the formal-conjectures statement
+`Erdos7.erdos_7` (Erdős Problem 7).
+- It is not part of the `Erdos7` library and is not built by `lake build`: it imports both
+  `Erdos7` and `FormalConjectures.ErdosProblems.«7»`, and neither project depends on the other.
+- It checks by `rfl` that its hypothesis is literally the predicate inside `erdos_7`.
 - It proves `E7Bridge.erdos7_lcm_bound`: every `StrictCoveringSystem ℤ` whose moduli are odd and
   `≠ ⊤` (the predicate of `erdos_7`) has lcm of its moduli `≥ 10^8`.
 - The proof uses `Erdos7.main_theorem` directly.
 - Axioms: `[propext, Classical.choice, Quot.sound]`.
+
+To compile it, use a formal-conjectures checkout that pins the same Mathlib and dependency
+revisions (Mathlib `v4.33.1`) and has the module `FormalConjectures.ErdosProblems.«7»` built,
+and append this repository's build directory to `LEAN_PATH`:
+
+```sh
+# in this repository
+lake exe cache get && lake build
+
+# in the formal-conjectures checkout
+lake env sh -c 'LEAN_PATH="$LEAN_PATH:/path/to/erdos7-odd-covering-lean/.lake/build/lib/lean" \
+  lean /path/to/erdos7-odd-covering-lean/bridge/Erdos7Bridge.lean'
+```
+
+We compiled it this way against formal-conjectures commit `b0b563a0` (about 34 s). The output is
+the three `#print axioms` lines:
+
+```
+'E7Bridge.bridge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E7Bridge.erdos7_lcm_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos7.main_theorem' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
